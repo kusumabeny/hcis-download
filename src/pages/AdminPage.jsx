@@ -1,10 +1,11 @@
 import { useState, useRef } from 'react'
 import {
-  ArrowLeft, Save, Smartphone, Apple, Upload, Eye,
-  RefreshCcw, CheckCircle, AlertCircle, ToggleLeft,
-  ToggleRight, LogOut, FileUp, X, File, Link, History, Trash2
+  ArrowLeft, Apple, Download, Eye, RotateCcw, CheckCircle2, AlertCircle,
+  LogOut, FileUp, X, File, History, Trash2, ChevronDown, Info, RefreshCw,
 } from 'lucide-react'
 import defaultData from '../data/releases.json'
+import { AppMark, AndroidGlyph } from '../components/Brand'
+import { formatReleaseDate } from '../lib/format'
 
 const defaultForm = (data) => ({
   android: { ...data.android, history: data.android.history ?? [] },
@@ -18,26 +19,22 @@ function formatBytes(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-function Field({ label, id, type = 'text', value, onChange, placeholder, hint, disabled }) {
+const inputClass = 'w-full rounded-[10px] border border-line-strong bg-card px-3.5 text-sm text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 disabled:cursor-not-allowed disabled:bg-raised disabled:text-ink-3'
+const ghostBtn = 'inline-flex h-9 items-center gap-2 rounded-[10px] px-3 text-[13px] font-medium text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink'
+const secondaryBtn = 'inline-flex h-9 items-center gap-2 rounded-[10px] border border-line-strong bg-card px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-raised'
+
+function Field({ label, id, type = 'text', value, onChange, placeholder, hint, disabled, mono, className = '' }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className={`text-sm font-semibold ${disabled ? 'text-gray-400' : 'text-gray-700'}`}>
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <label htmlFor={id} className={`text-[13px] font-medium ${disabled ? 'text-ink-3' : 'text-ink-2'}`}>
         {label}
       </label>
-      {type === 'textarea' ? (
-        <textarea
-          id={id} rows={3} disabled={disabled}
-          className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent resize-none bg-white disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
-          value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        />
-      ) : (
-        <input
-          id={id} type={type} disabled={disabled}
-          className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
-          value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        />
-      )}
-      {hint && <p className={`text-xs ${disabled ? 'text-gray-300' : 'text-gray-400'}`}>{hint}</p>}
+      <input
+        id={id} type={type} disabled={disabled}
+        className={`${inputClass} h-10 ${mono ? 'font-mono tabular-nums' : ''}`}
+        value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
+      />
+      {hint && <p className="text-xs text-ink-3">{hint}</p>}
     </div>
   )
 }
@@ -46,7 +43,7 @@ function ChangelogField({ platform, data, update, disabled, showToast }) {
   const [loading, setLoading] = useState(false)
 
   const fetchChangelog = async () => {
-    if (!data.version) return showToast('error', 'Isi versi terlebih dahulu.')
+    if (!data.version) return showToast('error', 'Isi versi terlebih dahulu')
     setLoading(true)
     try {
       const response = await fetch(`/api/changelog?version=${encodeURIComponent(data.version)}`)
@@ -58,55 +55,55 @@ function ChangelogField({ platform, data, update, disabled, showToast }) {
         throw new Error(`${result.error || 'Changelog tidak ditemukan'}${available}`)
       }
       update('changelog', result.changelog)
-      showToast('success', `Changelog v${result.version} berhasil diambil dari GitHub.`)
+      showToast('success', `Changelog v${result.version} diambil dari GitHub`)
     } catch (error) {
-      showToast('error', error.message || 'Gagal mengambil changelog realtime.')
+      showToast('error', error.message || 'Gagal mengambil changelog dari GitHub')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5 md:col-span-4">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={`${platform}-changelog`} className={`text-sm font-semibold ${disabled ? 'text-gray-400' : 'text-gray-700'}`}>
-          Changelog / Catatan Rilis
+        <label htmlFor={`${platform}-changelog`} className={`text-[13px] font-medium ${disabled ? 'text-ink-3' : 'text-ink-2'}`}>
+          Catatan rilis
         </label>
         <button
           type="button" onClick={fetchChangelog} disabled={disabled || loading}
-          className="text-xs font-medium text-orange-500 hover:text-orange-600 disabled:text-gray-300 disabled:cursor-not-allowed"
+          className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-accent-ink transition-colors duration-150 hover:bg-accent-soft disabled:cursor-not-allowed disabled:text-ink-3 disabled:hover:bg-transparent"
         >
-          {loading ? 'Mengambil...' : 'Ambil dari changelog realtime'}
+          <RefreshCw size={14} strokeWidth={1.5} className={loading ? 'animate-spin' : ''} />
+          {loading ? 'Mengambil' : 'Ambil dari CHANGELOG.md'}
         </button>
       </div>
       <textarea
         id={`${platform}-changelog`} rows={3} disabled={disabled}
-        className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent resize-none bg-white disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
-        value={data.changelog} onChange={(e) => update('changelog', e.target.value)}
-        placeholder="Deskripsi singkat perubahan di versi ini..."
+        className={`${inputClass} resize-y py-2.5 leading-relaxed`}
+        value={data.changelog ?? ''} onChange={(e) => update('changelog', e.target.value)}
+        placeholder="Satu perubahan per baris"
       />
-      <p className={`text-xs ${disabled ? 'text-gray-300' : 'text-gray-400'}`}>
-        Mengambil bagian versi {data.version || 'yang dipilih'} dari CHANGELOG.md repository HCIS-mobile.
+      <p className="text-xs text-ink-3">
+        Mengambil bagian <span className="font-mono">v{data.version || '…'}</span> dari CHANGELOG.md di repository HCIS-mobile
       </p>
     </div>
   )
 }
 
-function EnableToggle({ enabled, onChange }) {
+function EnableSwitch({ enabled, onChange }) {
   return (
-    <button
-      type="button"
-      onClick={() => onChange(!enabled)}
-      className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border transition-all duration-200 select-none
-        ${enabled
-          ? 'bg-green-50 border-green-200 text-green-700 hover:bg-green-100'
-          : 'bg-gray-100 border-gray-200 text-gray-500 hover:bg-gray-200'}`}
-    >
-      {enabled
-        ? <ToggleRight size={18} className="text-green-500" />
-        : <ToggleLeft size={18} className="text-gray-400" />}
-      {enabled ? 'Aktif' : 'Nonaktif'}
-    </button>
+    <label className="flex cursor-pointer select-none items-center gap-2.5 text-[13px] text-ink-2">
+      {enabled ? 'Tampil di halaman download' : 'Disembunyikan'}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled}
+        onClick={() => onChange(!enabled)}
+        className={`relative h-5 w-9 rounded-full transition-colors duration-150 ${enabled ? 'bg-accent' : 'bg-line-strong'}`}
+      >
+        <span className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.2)] transition-transform duration-150 ease-out ${enabled ? 'translate-x-4' : ''}`} />
+      </button>
+    </label>
   )
 }
 
@@ -119,7 +116,7 @@ function FileUploader({ platform, disabled, onUploaded }) {
   const [dragging, setDragging] = useState(false)
 
   const accept = platform === 'android' ? '.apk,.aab' : '.ipa'
-  const label = platform === 'android' ? 'APK / AAB' : 'IPA'
+  const label = platform === 'android' ? 'APK atau AAB' : 'IPA'
 
   const doUpload = (file) => {
     if (!file) return
@@ -182,84 +179,76 @@ function FileUploader({ platform, disabled, onUploaded }) {
   if (disabled) return null
 
   return (
-    <div className="md:col-span-2 flex flex-col gap-2">
-      <span className="text-sm font-semibold text-gray-700">Upload File {label}</span>
+    <div className="flex flex-col gap-1.5 md:col-span-4">
+      <span className="text-[13px] font-medium text-ink-2">File {label}</span>
 
       {state === 'idle' && (
         <div
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click() } }}
           onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
           onClick={() => inputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl px-6 py-7 flex flex-col items-center gap-2 cursor-pointer transition-all duration-200
-            ${dragging ? 'border-orange-400 bg-orange-50' : 'border-gray-200 hover:border-orange-300 hover:bg-orange-50/50'}`}
+          className={`flex cursor-pointer items-center gap-4 rounded-xl border border-dashed px-5 py-5 transition-colors duration-150
+            ${dragging ? 'border-accent bg-accent-soft' : 'border-line-strong hover:bg-page'}`}
         >
-          <FileUp size={28} className="text-gray-300" />
-          <p className="text-sm font-medium text-gray-500">
-            Drag & drop atau <span className="text-orange-500">klik untuk pilih file</span>
-          </p>
-          <p className="text-xs text-gray-400">{label} &mdash; maks. 500 MB</p>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-raised text-ink-3">
+            <FileUp size={18} strokeWidth={1.5} />
+          </div>
+          <div>
+            <p className="text-sm text-ink-2">
+              Tarik file ke sini atau <span className="font-medium text-accent-ink">pilih file</span>
+            </p>
+            <p className="mt-0.5 text-xs text-ink-3">{label}, maksimal 500 MB. Versi, ukuran dan minimum OS terisi otomatis.</p>
+          </div>
           <input ref={inputRef} type="file" accept={accept} className="hidden" onChange={handleChange} />
         </div>
       )}
 
       {state === 'uploading' && (
-        <div className="border border-gray-200 rounded-xl px-5 py-4 flex flex-col gap-3 bg-white">
+        <div className="flex flex-col gap-3 rounded-xl border border-line px-5 py-4">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-gray-600 font-medium">Mengupload...</span>
-            <span className="text-orange-500 font-semibold">{progress}%</span>
+            <span className="text-ink-2">Mengupload</span>
+            <span className="font-mono text-ink tabular-nums">{progress}%</span>
           </div>
-          <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
-            <div
-              className="bg-orange-500 h-2 rounded-full transition-all duration-200"
-              style={{ width: `${progress}%` }}
-            />
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-raised">
+            <div className="h-full w-full origin-left rounded-full bg-accent transition-transform duration-150" style={{ transform: `scaleX(${progress / 100})` }} />
           </div>
         </div>
       )}
 
       {state === 'done' && uploadedFile && (
-        <div className="border border-green-200 bg-green-50 rounded-xl px-5 py-3.5 flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-green-100 border border-green-200 flex items-center justify-center shrink-0 mt-0.5">
-            <File size={16} className="text-green-600" />
+        <div className="flex items-center gap-3 rounded-xl border border-line px-4 py-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-raised text-ink-2">
+            <File size={18} strokeWidth={1.5} />
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-green-800 truncate">{uploadedFile.name}</p>
-            <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
-              <span className="text-xs text-green-600">{formatBytes(uploadedFile.size)}</span>
-              {uploadedFile.meta?.version && (
-                <span className="text-xs text-green-600">Versi: <strong>{uploadedFile.meta.version}</strong></span>
-              )}
-              {uploadedFile.meta?.minOs && (
-                <span className="text-xs text-green-600">Min OS: <strong>{uploadedFile.meta.minOs}</strong></span>
-              )}
-              {!uploadedFile.meta?.version && !uploadedFile.meta?.minOs && (
-                <span className="text-xs text-green-500 italic">Metadata tidak ditemukan — isi manual</span>
-              )}
-            </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-ink">{uploadedFile.name}</p>
+            <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-xs text-ink-3 tabular-nums">
+              <span>{formatBytes(uploadedFile.size)}</span>
+              {uploadedFile.meta?.version && <span>v{uploadedFile.meta.version}</span>}
+              {uploadedFile.meta?.minOs && <span>{uploadedFile.meta.minOs}</span>}
+              {!uploadedFile.meta?.version && !uploadedFile.meta?.minOs && <span className="font-sans">Metadata tidak ditemukan, isi manual</span>}
+            </p>
           </div>
-          <button onClick={handleClear} className="text-green-400 hover:text-red-400 transition-colors shrink-0">
-            <X size={16} />
+          <CheckCircle2 size={16} strokeWidth={1.5} className="shrink-0 text-green-600" />
+          <button onClick={handleClear} aria-label="Hapus pilihan file" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors duration-150 hover:bg-raised hover:text-ink">
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
       )}
 
       {state === 'error' && (
-        <div className="border border-red-200 bg-red-50 rounded-xl px-5 py-3.5 flex items-center gap-3">
-          <AlertCircle size={18} className="text-red-400 shrink-0" />
-          <p className="text-sm text-red-700 flex-1">{errorMsg}</p>
-          <button onClick={handleClear} className="text-red-400 hover:text-red-600 transition-colors shrink-0">
-            <X size={16} />
+        <div className="flex items-center gap-3 rounded-xl border border-red-600/20 bg-red-50 px-4 py-3">
+          <AlertCircle size={16} strokeWidth={1.5} className="shrink-0 text-red-600" />
+          <p className="flex-1 text-sm text-red-700">{errorMsg}</p>
+          <button onClick={handleClear} aria-label="Tutup" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-red-600 transition-colors duration-150 hover:bg-red-100">
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
       )}
-
-      {/* Divider */}
-      <div className="flex items-center gap-3 mt-1">
-        <div className="flex-1 h-px bg-gray-100" />
-        <span className="text-xs text-gray-400 flex items-center gap-1"><Link size={10} /> atau isi URL manual di bawah</span>
-        <div className="flex-1 h-px bg-gray-100" />
-      </div>
     </div>
   )
 }
@@ -267,50 +256,68 @@ function FileUploader({ platform, disabled, onUploaded }) {
 function HistoryPanel({ history, onDelete }) {
   const [open, setOpen] = useState(false)
   if (!history || history.length === 0) return (
-    <div className="md:col-span-2 text-xs text-gray-400 italic">Belum ada riwayat versi. Riwayat otomatis tersimpan saat Anda menyimpan versi baru yang berbeda.</div>
+    <p className="text-[13px] text-ink-3">Belum ada riwayat versi. Versi lama masuk ke riwayat otomatis saat Anda menyimpan versi baru.</p>
   )
   return (
-    <div className="md:col-span-2">
+    <div>
       <button
-        onClick={() => setOpen(v => !v)}
-        className="flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-orange-500 transition-colors mb-2"
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="-mx-2 flex h-9 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
       >
-        <History size={15} />
-        Riwayat Versi ({history.length})
-        {open ? ' ▲' : ' ▼'}
+        <History size={16} strokeWidth={1.5} className="text-ink-3" />
+        Riwayat versi
+        <span className="font-mono text-xs font-normal text-ink-3 tabular-nums">{history.length}</span>
+        <ChevronDown size={16} strokeWidth={1.5} className={`text-ink-3 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="flex flex-col gap-2">
+        <ul className="mt-2 divide-y divide-line rounded-xl border border-line">
           {history.map((h, i) => (
-            <div key={i} className="flex items-start justify-between bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 gap-3">
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="font-semibold text-gray-700">v{h.version}</span>
-                  <span className="text-gray-300">·</span>
-                  <span className="text-gray-400 text-xs">{h.releaseDate}{h.releaseTime ? ` ${h.releaseTime}` : ''}</span>
-                  {h.fileSize && <><span className="text-gray-300">·</span><span className="text-gray-400 text-xs">{h.fileSize}</span></>}
-                </div>
-                {h.changelog && <p className="text-xs text-gray-400 leading-relaxed">{h.changelog}</p>}
+            <li key={i} className="flex items-start gap-3 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-baseline gap-x-3 font-mono text-[13px] tabular-nums">
+                  <span className="font-medium text-ink">v{h.version}</span>
+                  <span className="text-xs text-ink-3">{formatReleaseDate(h.releaseDate, h.releaseTime)}</span>
+                  {h.fileSize && <span className="text-xs text-ink-3">{h.fileSize}</span>}
+                </p>
+                {h.changelog && <p className="mt-1 whitespace-pre-line text-[13px] leading-relaxed text-ink-3">{h.changelog}</p>}
               </div>
               <button
+                type="button"
                 onClick={() => onDelete(i)}
-                className="text-gray-300 hover:text-red-400 transition-colors shrink-0 mt-0.5"
-                title="Hapus entri ini"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors duration-150 hover:bg-red-50 hover:text-red-600"
+                aria-label={`Hapus v${h.version} dari riwayat`}
+                title="Hapus dari riwayat"
               >
-                <Trash2 size={14} />
+                <Trash2 size={16} strokeWidth={1.5} />
               </button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )
 }
 
-function PlatformSection({ title, platform, form, setForm, setDirty, androidIconEl, showToast }) {
+function Panel({ icon, title, action, muted, children }) {
+  return (
+    <section className={`overflow-hidden rounded-2xl border border-line bg-card ${muted ? 'opacity-70' : ''}`}>
+      <header className="flex h-16 items-center justify-between gap-4 border-b border-line px-6">
+        <div className="flex items-center gap-3">
+          {icon && <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-raised text-ink-2">{icon}</div>}
+          <h2 className="text-[15px] font-medium text-ink">{title}</h2>
+        </div>
+        {action}
+      </header>
+      {children}
+    </section>
+  )
+}
+
+function PlatformSection({ title, platform, form, setForm, setDirty, icon, showToast }) {
   const data = form[platform]
   const disabled = !data.enabled
-  const isIos = platform === 'ios'
 
   const update = (key, val) => {
     setForm((prev) => ({ ...prev, [platform]: { ...prev[platform], [key]: val } }))
@@ -327,93 +334,77 @@ function PlatformSection({ title, platform, form, setForm, setDirty, androidIcon
     })
     setDirty(true)
     const filled = [version && 'versi', minOs && 'minimum OS', 'ukuran file'].filter(Boolean)
-    showToast('success', `Upload berhasil! Auto-isi: ${filled.join(', ')}.`)
+    showToast('success', `Upload selesai. Terisi otomatis: ${filled.join(', ')}`)
   }
 
   return (
-    <div className={`bg-white rounded-2xl border shadow-sm overflow-hidden transition-all duration-200 ${disabled ? 'border-gray-100 opacity-75' : 'border-gray-200'}`}>
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-        <div className="flex items-center gap-3">
-          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isIos ? 'bg-gray-50 border border-gray-100' : 'bg-green-50 border border-green-100'}`}>
-            {isIos
-              ? <Apple size={18} className={disabled ? 'text-gray-300' : 'text-gray-700'} />
-              : androidIconEl}
-          </div>
-          <div>
-            <h2 className={`font-bold ${disabled ? 'text-gray-400' : 'text-gray-800'}`}>{title}</h2>
-            {disabled && <p className="text-xs text-gray-400">Platform ini tidak ditampilkan di halaman download</p>}
-          </div>
-        </div>
-        <EnableToggle enabled={data.enabled} onChange={(v) => update('enabled', v)} />
-      </div>
-
-      <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+    <Panel
+      icon={icon}
+      title={title}
+      muted={disabled}
+      action={<EnableSwitch enabled={data.enabled} onChange={(v) => update('enabled', v)} />}
+    >
+      <div className="grid grid-cols-1 gap-x-4 gap-y-5 p-6 md:grid-cols-4">
         <Field
-          label="Versi" id={`${platform}-version`} value={data.version}
-          onChange={(v) => update('version', v)} placeholder="1.0.0" hint="Contoh: 1.2.3" disabled={disabled}
+          label="Versi" id={`${platform}-version`} value={data.version} mono
+          onChange={(v) => update('version', v)} placeholder="1.0.0" disabled={disabled}
+          className="md:col-span-2"
         />
         <Field
-          label="Tanggal Rilis" id={`${platform}-date`} type="date"
+          label="Tanggal rilis" id={`${platform}-date`} type="date" mono
           value={data.releaseDate} onChange={(v) => update('releaseDate', v)} disabled={disabled}
         />
         <Field
-          label="Jam Rilis" id={`${platform}-time`} type="time"
+          label="Jam rilis" id={`${platform}-time`} type="time" mono
           value={data.releaseTime ?? ''} onChange={(v) => update('releaseTime', v)} disabled={disabled}
         />
 
-        {/* File uploader — full width */}
         <FileUploader platform={platform} disabled={disabled} onUploaded={handleUploaded} />
 
         <Field
-          label="URL File / Link Download" id={`${platform}-url`} value={data.downloadUrl}
-          onChange={(v) => update('downloadUrl', v)} placeholder="https://... atau /downloads/hcis-android.apk"
-          hint="Terisi otomatis setelah upload, atau isi manual" disabled={disabled}
+          label="URL file" id={`${platform}-url`} value={data.downloadUrl} mono
+          onChange={(v) => update('downloadUrl', v)} placeholder="/downloads/hcis-android.apk"
+          hint="Terisi otomatis setelah upload" disabled={disabled}
+          className="md:col-span-2"
         />
-        <div className="grid grid-cols-2 gap-4">
-          <Field
-            label="Ukuran File" id={`${platform}-size`} value={data.fileSize}
-            onChange={(v) => update('fileSize', v)} placeholder="45 MB" disabled={disabled}
-          />
-          <Field
-            label="Minimum OS" id={`${platform}-os`} value={data.minOsVersion}
-            onChange={(v) => update('minOsVersion', v)} placeholder="Android 8.0+" disabled={disabled}
-          />
-        </div>
-        <div className="md:col-span-2">
-          <ChangelogField platform={platform} data={data} update={update} disabled={disabled} showToast={showToast} />
-        </div>
+        <Field
+          label="Ukuran file" id={`${platform}-size`} value={data.fileSize} mono
+          onChange={(v) => update('fileSize', v)} placeholder="45 MB" disabled={disabled}
+        />
+        <Field
+          label="Minimum OS" id={`${platform}-os`} value={data.minOsVersion}
+          onChange={(v) => update('minOsVersion', v)} placeholder="Android 8.0+" disabled={disabled}
+        />
 
-        {/* History section */}
-        <div className="md:col-span-2 border-t border-gray-100 pt-4">
+        <ChangelogField platform={platform} data={data} update={update} disabled={disabled} showToast={showToast} />
+
+        <div className="border-t border-line pt-4 md:col-span-4">
           <HistoryPanel
             history={data.history ?? []}
             onDelete={(idx) => {
               const newHistory = (data.history ?? []).filter((_, i) => i !== idx)
               update('history', newHistory)
-              setDirty(true)
             }}
           />
         </div>
       </div>
-    </div>
+    </Panel>
   )
 }
 
 function Toast({ type, message, onClose }) {
   return (
-    <div className={`fixed bottom-6 right-6 flex items-center gap-3 rounded-2xl px-5 py-4 shadow-xl text-sm font-medium z-50 ${type === 'success' ? 'bg-green-50 border border-green-200 text-green-800' : 'bg-red-50 border border-red-200 text-red-800'}`}>
-      {type === 'success' ? <CheckCircle size={18} className="text-green-500" /> : <AlertCircle size={18} className="text-red-500" />}
-      {message}
-      <button onClick={onClose} className="ml-2 opacity-60 hover:opacity-100 text-lg leading-none">&times;</button>
+    <div role="status" className="fixed bottom-20 right-6 z-50 flex max-w-md items-start gap-3 rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+      {type === 'success'
+        ? <CheckCircle2 size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-green-600" />
+        : <AlertCircle size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-red-600" />}
+      <span className="flex-1 leading-relaxed">{message}</span>
+      <button onClick={onClose} aria-label="Tutup" className="-mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-raised hover:text-ink">
+        <X size={14} strokeWidth={1.5} />
+      </button>
     </div>
   )
 }
-
-const AndroidSvg = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="#4CAF50">
-    <path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v7c0 .83.67 1.5 1.5 1.5S5 17.33 5 16.5v-7C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5.84l1.3-1.3c.2-.2.2-.51 0-.71-.2-.2-.51-.2-.71 0l-1.48 1.48A5.84 5.84 0 0 0 12 1.5c-.73 0-1.42.14-2.06.38L8.46.41c-.2-.2-.51-.2-.71 0-.2.2-.2.51 0 .71l1.3 1.3A5.957 5.957 0 0 0 6 7h12a5.957 5.957 0 0 0-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/>
-  </svg>
-)
 
 export default function AdminPage({ releases, onSave, onBack, onLogout }) {
   const [form, setForm] = useState(defaultForm(releases))
@@ -454,7 +445,7 @@ export default function AdminPage({ releases, onSave, onBack, onLogout }) {
       await onSave(updated)
       setForm(defaultForm(updated))
       setDirty(false)
-      showToast('success', 'Data berhasil disimpan ke server!')
+      showToast('success', 'Rilis tersimpan di server')
     } catch (error) {
       showToast('error', error.message || 'Gagal menyimpan data ke server')
     }
@@ -463,7 +454,7 @@ export default function AdminPage({ releases, onSave, onBack, onLogout }) {
   const handleReset = () => {
     setForm(defaultForm(defaultData))
     setDirty(false)
-    showToast('success', 'Form direset ke data default.')
+    showToast('success', 'Form dikembalikan ke data default')
   }
 
   const handleExport = () => {
@@ -474,81 +465,79 @@ export default function AdminPage({ releases, onSave, onBack, onLogout }) {
     a.download = 'releases.json'
     a.click()
     URL.revokeObjectURL(url)
-    showToast('success', 'File releases.json diunduh!')
+    showToast('success', 'releases.json diunduh')
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <header className="bg-white border-b border-gray-200 px-6 py-4 sticky top-0 z-40">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+    <div className="flex min-h-screen flex-col bg-page">
+      <header className="sticky top-0 z-40 border-b border-line bg-card">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-3">
-            <button onClick={onBack} className="flex items-center gap-2 text-sm text-gray-500 hover:text-orange-500 transition-colors rounded-xl px-3 py-2 hover:bg-orange-50">
-              <ArrowLeft size={16} /> Kembali
+            <button onClick={onBack} aria-label="Kembali ke halaman download" className="flex h-9 w-9 items-center justify-center rounded-[10px] text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink">
+              <ArrowLeft size={18} strokeWidth={1.5} />
             </button>
-            <div className="w-px h-5 bg-gray-200" />
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-orange-500 flex items-center justify-center">
-                <Smartphone size={15} className="text-white" />
-              </div>
-              <div>
-                <span className="font-bold text-gray-800 text-sm leading-none block">HCIS Admin</span>
-                <span className="text-xs text-gray-400 leading-none">Manajemen Rilis</span>
-              </div>
+            <AppMark size={28} />
+            <div className="leading-tight">
+              <p className="text-[15px] font-medium text-ink">Manajemen rilis</p>
+              <p className="text-xs text-ink-3">HCIS Mobile</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button onClick={onLogout} className="flex items-center gap-2 text-sm text-gray-400 hover:text-red-500 hover:bg-red-50 border border-gray-200 hover:border-red-100 rounded-xl px-4 py-2 transition-colors" title="Keluar dari admin">
-              <LogOut size={14} /> Logout
+          <div className="flex items-center gap-1">
+            <button onClick={onLogout} className={ghostBtn} title="Keluar dari admin">
+              <LogOut size={16} strokeWidth={1.5} /> Keluar
             </button>
-            <button onClick={handleReset} className="flex items-center gap-2 text-sm text-gray-500 border border-gray-200 hover:bg-gray-100 rounded-xl px-4 py-2 transition-colors">
-              <RefreshCcw size={14} /> Reset
+            <button onClick={handleReset} className={ghostBtn}>
+              <RotateCcw size={16} strokeWidth={1.5} /> Reset
             </button>
-            <button onClick={handleExport} className="flex items-center gap-2 text-sm text-gray-600 border border-gray-200 hover:bg-gray-100 rounded-xl px-4 py-2 transition-colors">
-              <Upload size={14} /> Export JSON
-            </button>
-            <button onClick={handleSave} disabled={!dirty}
-              className={`flex items-center gap-2 text-sm font-semibold rounded-xl px-5 py-2 transition-all duration-200 ${dirty ? 'bg-orange-500 hover:bg-orange-600 text-white shadow-md shadow-orange-200 active:scale-95' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}>
-              <Save size={14} /> Simpan
+            <span className="mx-1 h-5 w-px bg-line-strong" />
+            <button onClick={handleExport} className={secondaryBtn}>
+              <Download size={16} strokeWidth={1.5} /> Export JSON
             </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-8">
-        <div className="max-w-4xl mx-auto flex flex-col gap-6">
-
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100">
-              <h2 className="font-bold text-gray-800">Informasi Aplikasi</h2>
-            </div>
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Field label="Nama Aplikasi" id="app-name" value={form.appName}
+      <main className="flex-1 px-6 py-8">
+        <div className="mx-auto flex max-w-4xl flex-col gap-6">
+          <Panel title="Informasi aplikasi">
+            <div className="grid grid-cols-1 gap-4 p-6 md:grid-cols-2">
+              <Field label="Nama aplikasi" id="app-name" value={form.appName}
                 onChange={(v) => handleChange((p) => ({ ...p, appName: v }))} placeholder="HCIS Mobile" />
               <Field label="Tagline" id="app-tagline" value={form.appTagline}
                 onChange={(v) => handleChange((p) => ({ ...p, appTagline: v }))} placeholder="Human Capital Information System" />
             </div>
-          </div>
+          </Panel>
 
-          <PlatformSection title="Android" platform="android" form={form} setForm={setForm} setDirty={setDirty} androidIconEl={<AndroidSvg />} showToast={showToast} />
-          <PlatformSection title="iOS" platform="ios" form={form} setForm={setForm} setDirty={setDirty} showToast={showToast} />
+          <PlatformSection title="Android" platform="android" form={form} setForm={setForm} setDirty={setDirty} icon={<AndroidGlyph size={16} />} showToast={showToast} />
+          <PlatformSection title="iPhone dan iPad" platform="ios" form={form} setForm={setForm} setDirty={setDirty} icon={<Apple size={16} strokeWidth={1.5} />} showToast={showToast} />
 
-          <div className="bg-orange-50 border border-orange-100 rounded-2xl px-6 py-4 flex items-start gap-3">
-            <AlertCircle size={18} className="text-orange-400 mt-0.5 shrink-0" />
-            <div className="text-sm text-orange-700 leading-relaxed">
-              <strong>Upload file:</strong> File disimpan di server ({' '}
-              <code className="bg-orange-100 px-1 rounded text-xs">dist/downloads/</code>). Setelah upload, klik{' '}
-              <strong>Simpan</strong> agar URL tersimpan ke konfigurasi.
-            </div>
-          </div>
-
+          <p className="flex items-start gap-2.5 px-1 text-[13px] leading-relaxed text-ink-3">
+            <Info size={16} strokeWidth={1.5} className="mt-0.5 shrink-0" />
+            <span>
+              File yang diupload disimpan di <code className="font-mono text-ink-2">dist/downloads/</code>. Setelah upload, klik Simpan agar URL masuk ke konfigurasi.
+            </span>
+          </p>
         </div>
       </main>
 
-      <div className="sticky bottom-0 bg-white border-t border-gray-200 px-6 py-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between text-xs text-gray-400">
-          <span>{dirty ? <span className="text-orange-500 font-medium">Ada perubahan yang belum disimpan</span> : 'Semua perubahan tersimpan'}</span>
-          <button onClick={onBack} className="flex items-center gap-1.5 text-orange-500 hover:text-orange-600 font-medium transition-colors">
-            <Eye size={13} /> Preview Halaman Download
+      <div className="sticky bottom-0 z-40 border-t border-line bg-card">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-6">
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-2 text-[13px] text-ink-2">
+              <span className={`h-2 w-2 rounded-full ${dirty ? 'bg-accent' : 'bg-line-strong'}`} />
+              {dirty ? 'Ada perubahan yang belum disimpan' : 'Semua perubahan tersimpan'}
+            </span>
+            <button onClick={onBack} className="inline-flex items-center gap-1.5 text-[13px] text-ink-3 underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink">
+              <Eye size={14} strokeWidth={1.5} /> Lihat halaman download
+            </button>
+          </div>
+          <button
+            onClick={handleSave}
+            disabled={!dirty}
+            className={`inline-flex h-10 items-center rounded-[10px] px-5 text-sm font-medium transition-[background-color,color,transform] duration-150
+              ${dirty ? 'bg-accent text-white hover:bg-accent-hover active:scale-[0.98]' : 'cursor-not-allowed bg-raised text-ink-3'}`}
+          >
+            Simpan
           </button>
         </div>
       </div>

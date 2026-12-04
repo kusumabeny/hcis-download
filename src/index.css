@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Accent: the one brand color. Blue follows the HCIS app icon. */
+  --color-accent: #0b63e5;
+  --color-accent-hover: #0952c2;
+  --color-accent-soft: #eef4ff;
+  --color-accent-ink: #0a56c7;
+
+  /* Graphite neutral ramp */
+  --color-page: #fafafa;
+  --color-card: #ffffff;
+  --color-raised: #f4f4f5;
+  --color-ink: #171717;
+  --color-ink-2: #525252;
+  --color-ink-3: #737373;
+  --color-line: rgb(23 23 23 / 0.08);
+  --color-line-strong: rgb(23 23 23 / 0.14);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   * {
     box-sizing: border-box;
   }
   body {
     margin: 0;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-page);
     -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
-  20%       { transform: translateX(-8px); }
-  40%       { transform: translateX(8px); }
-  60%       { transform: translateX(-5px); }
-  80%       { transform: translateX(5px); }
+  25%       { transform: translateX(-6px); }
+  50%       { transform: translateX(6px); }
+  75%       { transform: translateX(-3px); }
 }
 
 @layer utilities {
   .animate-shake {
-    animation: shake 0.45s ease-in-out;
+    animation: shake 0.32s var(--ease-out);
   }
 }

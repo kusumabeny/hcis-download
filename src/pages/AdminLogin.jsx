@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Smartphone, Lock, Eye, EyeOff, AlertCircle, HelpCircle, X } from 'lucide-react'
+import { Eye, EyeOff, AlertCircle, X, ArrowRight } from 'lucide-react'
+import { AppMark, Brand } from '../components/Brand'
 
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'admin123'
 
@@ -22,129 +23,113 @@ export default function AdminLogin({ onSuccess }) {
         sessionStorage.setItem('hcis_admin_auth', '1')
         onSuccess()
       } else {
-        setError('Password salah. Silakan coba lagi.')
+        setError('Password salah, coba lagi')
         setShaking(true)
         setPassword('')
-        setTimeout(() => setShaking(false), 500)
+        setTimeout(() => setShaking(false), 400)
       }
       setLoading(false)
     }, 400)
   }
 
+  const canSubmit = password && !loading
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="max-w-5xl mx-auto flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-orange-500 flex items-center justify-center shadow-sm">
-            <Smartphone size={18} className="text-white" />
-          </div>
-          <div>
-            <span className="font-bold text-gray-800 text-base leading-none block">HCIS</span>
-            <span className="text-xs text-gray-400 leading-none">Admin Panel</span>
-          </div>
+    <div className="flex min-h-screen flex-col bg-page">
+      <header className="border-b border-line bg-card">
+        <div className="mx-auto flex h-14 max-w-5xl items-center px-6">
+          <Brand subtitle="Admin" />
         </div>
       </header>
 
-      {/* Login card */}
-      <div className="flex-1 flex items-center justify-center px-4">
+      <div className="flex flex-1 items-center justify-center px-6 py-16">
         <div className={`w-full max-w-sm ${shaking ? 'animate-shake' : ''}`}>
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
+          <div className="rounded-2xl border border-line bg-card p-8">
+            <AppMark size={40} />
+            <h1 className="mt-6 text-xl font-medium text-ink">Masuk ke admin</h1>
+            <p className="mt-1 text-sm text-ink-3">Kelola rilis Android dan iPhone di halaman download</p>
 
-            {/* Icon */}
-            <div className="flex justify-center mb-6">
-              <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center">
-                <Lock size={24} className="text-orange-500" />
-              </div>
-            </div>
-
-            <h1 className="text-xl font-bold text-gray-900 text-center mb-1">Masuk Admin Panel</h1>
-            <p className="text-sm text-gray-400 text-center mb-7">Masukkan password untuk melanjutkan</p>
-
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
+              <label htmlFor="admin-password" className="text-[13px] font-medium text-ink-2">Password</label>
               <div className="relative">
                 <input
+                  id="admin-password"
                   type={show ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setError('') }}
-                  placeholder="Password"
                   autoFocus
-                  className={`w-full border rounded-xl px-4 py-3 pr-11 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:border-transparent transition-all bg-white
-                    ${error ? 'border-red-300 focus:ring-red-300' : 'border-gray-200 focus:ring-orange-400'}`}
+                  aria-invalid={Boolean(error)}
+                  className={`h-11 w-full rounded-[10px] border bg-card px-3.5 pr-11 text-sm text-ink transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3
+                    ${error ? 'border-red-600/40 focus:ring-red-600/15' : 'border-line-strong focus:border-accent focus:ring-accent/15'}`}
                 />
                 <button
                   type="button"
                   onClick={() => setShow((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                  tabIndex={-1}
+                  aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'}
+                  className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-3 transition-colors duration-150 hover:bg-raised hover:text-ink"
                 >
-                  {show ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {show ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
                 </button>
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">
-                  <AlertCircle size={15} className="shrink-0" />
+                <p role="alert" className="flex items-center gap-2 text-[13px] text-red-600">
+                  <AlertCircle size={16} strokeWidth={1.5} className="shrink-0" />
                   {error}
-                </div>
+                </p>
               )}
 
               <button
                 type="submit"
-                disabled={!password || loading}
-                className={`w-full flex items-center justify-center gap-2 rounded-xl py-3 font-semibold text-sm transition-all duration-200
-                  ${password && !loading
-                    ? 'bg-orange-500 hover:bg-orange-600 text-white shadow-md shadow-orange-200 active:scale-95'
-                    : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
+                disabled={!canSubmit}
+                className={`mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-sm font-medium transition-[background-color,color,transform] duration-150
+                  ${canSubmit ? 'bg-accent text-white hover:bg-accent-hover active:scale-[0.98]' : 'cursor-not-allowed bg-raised text-ink-3'}`}
               >
                 {loading ? (
-                  <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                ) : (
-                  <Lock size={15} />
-                )}
-                {loading ? 'Memverifikasi...' : 'Masuk'}
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                ) : null}
+                {loading ? 'Memeriksa' : 'Masuk'}
+                {!loading && <ArrowRight size={16} strokeWidth={1.5} />}
               </button>
             </form>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowHelp(true)}
-            className="flex items-center justify-center gap-1.5 mx-auto mt-5 text-sm text-orange-600 hover:text-orange-700 transition-colors"
-          >
-            <HelpCircle size={15} />
-            Lupa password?
-          </button>
-
-          <p className="text-center text-xs text-gray-400 mt-4">
-            Hanya untuk administrator HCIS
-          </p>
+          <div className="mt-4 flex items-center justify-between px-2 text-[13px]">
+            <span className="text-ink-3">Khusus administrator HCIS</span>
+            <button
+              type="button"
+              onClick={() => setShowHelp(true)}
+              className="rounded-md text-ink-2 underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink-3"
+            >
+              Lupa password?
+            </button>
+          </div>
         </div>
       </div>
 
       {showHelp && (
-        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/30 px-4" onClick={() => setShowHelp(false)}>
+        <div className="fixed inset-0 z-10 flex items-center justify-center bg-ink/30 px-6" onClick={() => setShowHelp(false)}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="password-help-title"
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-sm rounded-2xl border border-line bg-card p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="password-help-title" className="font-bold text-gray-900">Pemulihan password</h2>
-                <p className="mt-1 text-sm text-gray-500">Password admin tidak dapat dikirim lewat email karena disimpan di konfigurasi deployment.</p>
+                <h2 id="password-help-title" className="text-base font-medium text-ink">Pemulihan password</h2>
+                <p className="mt-1 text-sm leading-relaxed text-ink-2">Password admin tidak bisa dikirim lewat email karena tersimpan di konfigurasi deployment.</p>
               </div>
-              <button type="button" onClick={() => setShowHelp(false)} className="text-gray-400 hover:text-gray-600" aria-label="Tutup">
-                <X size={18} />
+              <button type="button" onClick={() => setShowHelp(false)} className="-mr-1.5 -mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-raised hover:text-ink" aria-label="Tutup">
+                <X size={16} strokeWidth={1.5} />
               </button>
             </div>
-            <div className="mt-4 rounded-xl bg-orange-50 px-4 py-3 text-sm text-gray-700">
-              Minta administrator server mengatur <code className="font-semibold text-orange-700">VITE_ADMIN_PASSWORD</code>, lalu rebuild dan restart aplikasi.
+            <div className="mt-4 rounded-[10px] bg-page px-4 py-3 text-sm leading-relaxed text-ink-2">
+              Minta administrator server mengatur <code className="font-mono text-[13px] text-ink">VITE_ADMIN_PASSWORD</code>, lalu build ulang dan restart aplikasi.
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-gray-400">
-              Untuk instalasi default yang belum dikonfigurasi, password-nya adalah <span className="font-semibold text-gray-600">admin123</span>.
+            <p className="mt-4 text-xs leading-relaxed text-ink-3">
+              Instalasi default yang belum dikonfigurasi memakai password <code className="font-mono text-ink-2">admin123</code>.
             </p>
           </div>
         </div>
